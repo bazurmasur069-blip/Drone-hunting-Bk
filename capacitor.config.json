@@ -3,7 +3,7 @@
   "appId": "com.dronehunt.game",
   "appName": "DroneHunt",
     "webDir": "www",
-  "server": {
+    "webDir": "dist",
     "androidScheme": "https"
   }
 }
