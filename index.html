@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Дрон-охота</title>
+<title>Drone Hunt</title>
 <style>
 :root{--bg:#10151c;--tx:#f2f5fa;--ac:#ff3b3b;--pn:rgba(18,24,34,.82);--ln:rgba(255,255,255,.22)}
 *{box-sizing:border-box}
@@ -107,35 +107,35 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5b942;outline-offse
 <div id="hud"><div id="hl"></div><div id="hr"></div></div>
 <div id="toast"></div>
 <div id="joy"><div id="knob"></div></div>
-<div class="pad" id="gas">ГАЗ</div>
-<div class="pad" id="brk">ТОРМОЗ</div>
-<div class="rnd" id="cam" title="Вид">📷</div>
+<div class="pad" id="gas">THROTTLE</div>
+<div class="pad" id="brk">BRAKE</div>
+<div class="rnd" id="cam" title="View">📷</div>
 <div id="fs">⛶</div>
 <div id="snd">🔊</div>
-<div id="rot" title="Сторона поворота">⟲</div>
-<div id="ps" title="Пауза"><i></i><i></i></div>
+<div id="rot" title="Turn side">⟲</div>
+<div id="ps" title="Pause"><i></i><i></i></div>
 <div id="ex">⌂</div>
 <div id="br"></div>
 
-<div id="intro"><div class="ring r1"></div><div class="ring r2"></div><div class="scan"></div><div class="lg"><span style="--i:0">D</span><span style="--i:1">R</span><span style="--i:2">O</span><span style="--i:3">N</span><span style="--i:4">E</span><span class="sp"></span><span style="--i:6">H</span><span style="--i:7">U</span><span style="--i:8">N</span><span style="--i:9">T</span></div><div class="tg">ОХОТА НАЧИНАЕТСЯ</div><div class="mb">Made by Buzurgmehr</div></div>
+<div id="intro"><div class="ring r1"></div><div class="ring r2"></div><div class="scan"></div><div class="lg"><span style="--i:0">D</span><span style="--i:1">R</span><span style="--i:2">O</span><span style="--i:3">N</span><span style="--i:4">E</span><span class="sp"></span><span style="--i:6">H</span><span style="--i:7">U</span><span style="--i:8">N</span><span style="--i:9">T</span></div><div class="tg">THE HUNT BEGINS</div><div class="mb">Made by Buzurgmehr</div></div>
 
-<div id="pz" class="hide"><div class="card"><h1>Пауза</h1><div class="sub">Игра остановлена</div><button class="go" id="pResume">Продолжить</button><button class="go alt" id="pMenu">В меню</button></div></div>
+<div id="pz" class="hide"><div class="card"><h1>Paused</h1><div class="sub">Game paused</div><button class="go" id="pResume">Resume</button><button class="go alt" id="pMenu">Main menu</button></div></div>
 
 <div id="menu" class="hide"><div class="mw">
-  <div class="mh"><button id="back" class="bk hide">‹ Назад</button><div class="mt"><span id="stt">Выбери дрона</span></div><div class="dots"><i></i><i></i><i></i></div></div>
+  <div class="mh"><button id="back" class="bk hide">‹ Back</button><div class="mt"><span id="stt">Choose a drone</span></div><div class="dots"><i></i><i></i><i></i></div></div>
   <div class="stp" id="s0"><div class="grid" id="gDrone"></div></div>
   <div class="stp hide" id="s1"><div class="grid z" id="gZone"></div></div>
   <div class="stp hide" id="s2">
     <div class="sum"><button class="chip" id="cD"><i></i><b></b></button><button class="chip" id="cZ"><i></i><b></b></button></div>
-    <label>Скорость дрона: <b id="spv">×1</b> (1 — обычная, 5 — в 3 раза быстрее)</label>
+    <label>Drone speed: <b id="spv">×1</b> (1 is normal, 5 is 3 times faster)</label>
     <div class="seg" id="sSpd"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
-    <div id="soloBox"><label>Дронов-соперников: <b id="nb">6</b></label><input type="range" id="bots" min="1" max="60" value="6"></div>
-    <button class="go" id="start">Играть</button>
+    <div id="soloBox"><label>Rival drones: <b id="nb">6</b></label><input type="range" id="bots" min="1" max="60" value="6"></div>
+    <button class="go" id="start">Play</button>
     <div class="sub" id="err" style="margin:10px 0 0"></div>
   </div>
 </div></div>
 
-<div id="end" class="hide" style="position:fixed;inset:0;background:rgba(10,14,20,.86);display:flex;align-items:center;justify-content:center;padding:14px"><div class="card"><h1 id="et">Игра окончена</h1><pre id="ep"></pre><button class="go" id="again">В меню</button></div></div>
+<div id="end" class="hide" style="position:fixed;inset:0;background:rgba(10,14,20,.86);display:flex;align-items:center;justify-content:center;padding:14px"><div class="card"><h1 id="et">Game over</h1><pre id="ep"></pre><button class="go" id="again">Main menu</button></div></div>
 
 </div>
 <script src="vendor/three.min.js"></script>
@@ -386,13 +386,13 @@ function relaxTick(dt){
 }
 function relaxHud(){
   const ph=(performance.now()/1000)%10,h=Math.max(0,Math.round(P.p.y-relaxTh(P.p.x,P.p.z)));
-  return['Зона покоя',(ph<4?'вдох… ':'выдох… ')+'· высота '+h+' м'];
+  return['Relax Zone',(ph<4?'inhale… ':'exhale… ')+'· altitude '+h+' m'];
 }
 function freeHud(){const t=ZN.hud?ZN.hud():['',''];$('hl').textContent=t[0];$('hr').textContent=t[1]}
 ZONES.relax={free:true,calm:.55,bx:1e9,bz:1e9,top:260,spawn:[0,relaxTh(0,300)+22,300],sky:0xf3c9a0,fn:150,ff:1000,
   mc:[[0,relaxTh(0,340)+40,370],[0,10,0]],
   look:{hemi:[0xffe2c8,0x5a6a4a,.92],sun:[0xffc88a,1.05],sunv:[-150,34,-210],noShadow:true,skyHi:true},
-  welcome:'Зона покоя: расслабьтесь, дышите ровно и плавно',
+  welcome:'Relax Zone: relax, breathe evenly and smoothly',
   th:relaxTh,bound(p){const r=Math.hypot(p.x,p.z);if(r>RLX_R){p.x*=RLX_R/r;p.z*=RLX_R/r}},
   hud:relaxHud,skyPaint:relaxSkyPaint,tick:relaxTick,build:buildRelax};
 
@@ -497,11 +497,11 @@ async function audioInit(){
     }
     if(AC.state==='suspended')await AC.resume();
     if(!audioLoading){
-      audioLoading=Promise.all(Object.entries(DRONE_AUDIO_DATA).map(async([type,data])=>{droneBuffers[type]=await decodeBuf(b64bytes(data))})).catch(e=>{console.warn('Не удалось загрузить аудио дронов',e);audioLoading=null});
+      audioLoading=Promise.all(Object.entries(DRONE_AUDIO_DATA).map(async([type,data])=>{droneBuffers[type]=await decodeBuf(b64bytes(data))})).catch(e=>{console.warn('Failed to load drone audio',e);audioLoading=null});
     }
     await audioLoading;
     makeWind();
-  }catch(e){console.warn('Аудио недоступно',e)}
+  }catch(e){console.warn('Audio unavailable',e)}
 }
 function beep(fr,d){
   if(!AC||mute)return;
@@ -760,7 +760,7 @@ function startRound(){
   P.p.set(ZN.spawn[0]+rnd(-3,3),ZN.spawn[1],ZN.spawn[2]);P.yaw=0;P.pitch=0;P.v=0;P.vel.set(0,0,0);G.alive=true;caught.clear();G.rs=performance.now();setMine();G.mine.visible=true;
   spawnBots();
   const w=hunter()==='w';
-  if(ZN.free)toast(ZN.welcome||'',3500);else toast('Раунд '+G.round+': '+(w?'белые ловят чёрных':'чёрные ловят белых'),3000);
+  if(ZN.free)toast(ZN.welcome||'',3500);else toast('Round '+G.round+': '+(w?'White hunts Black':'Black hunts White'),3000);
 }
 
 /* управление */
@@ -817,7 +817,7 @@ function stepBots(dt){
     if(d<35){const f=new T.Vector3().subVectors(b.p,P.p).normalize();v.addScaledVector(f,1.6).normalize()}
     b.p.addScaledVector(v,b.sp*dt);b.p.y=Math.max(2,Math.min(ZN.top,b.p.y));b.p.x=Math.max(-ZN.bx,Math.min(ZN.bx,b.p.x));b.p.z=Math.max(-ZN.bz,Math.min(ZN.bz,b.p.z));if(((fr+i)&1)===0&&collide(b.p,1.4))b.rt=Math.min(b.rt,.6);
     b.m.position.copy(b.p);b.m.rotation.set(0,Math.atan2(-v.x,-v.z),0);spin(b.m,dt);
-    if(d<2.8+P.vel.length()*dt){sc.remove(b.m);bots.splice(i,1);G.catches++;beep(700,.15);toast('Поймали! Осталось: '+bots.length,1200)}
+    if(d<2.8+P.vel.length()*dt){sc.remove(b.m);bots.splice(i,1);G.catches++;beep(700,.15);toast('Caught! Remaining: '+bots.length,1200)}
   }
   if(!bots.length&&G.on&&!G.over&&!ZN.free)endRound();
 }
@@ -826,9 +826,9 @@ function stepBots(dt){
 function finish(){
   G.over=true;G.on=false;
   const t=Math.round((performance.now()-G.t0)/1000),tm=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-  let s='Время: '+tm+'\nВы поймали: '+G.catches;
-  const ra=G.rt[0]||0,rb=G.rt[1]||0;s+='\nРаунд 1 (белые ловят): '+ra.toFixed(1)+' с\nРаунд 2 (чёрные ловят): '+rb.toFixed(1)+' с';
-  $('ep').textContent=s;$('et').textContent='Все дроны пойманы!';$('end').classList.remove('hide');
+  let s='Time: '+tm+'\nYou caught: '+G.catches;
+  const ra=G.rt[0]||0,rb=G.rt[1]||0;s+='\nRound 1 (White hunts): '+ra.toFixed(1)+' s\nRound 2 (Black hunts): '+rb.toFixed(1)+' s';
+  $('ep').textContent=s;$('et').textContent='All drones caught!';$('end').classList.remove('hide');
 }
 
 /* цикл */
@@ -842,9 +842,9 @@ function loop(now){
     stepCam(dt);
     if(now-lastHud>200){lastHud=now;uiSync();$('br').style.display=(ZN.calm&&G.on)?'block':'none';
       if(ZN.free)freeHud();else{const w=hunter()==='w';
-      $('hl').textContent='Раунд '+G.round+'/2 · '+(w?'белые ловят чёрных':'чёрные ловят белых');
+      $('hl').textContent='Round '+G.round+'/2 · '+(w?'White hunts Black':'Black hunts White');
       const t=G.wait?0:Math.round((now-G.rs)/1000);
-      $('hr').textContent='Осталось: '+bots.length+' · Поймано: '+G.catches+' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+      $('hr').textContent='Remaining: '+bots.length+' · Caught: '+G.catches+' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
     }
   }else{cam.position.set(...ZN.mc[0]);cam.lookAt(...ZN.mc[1])}
   const fp=G.mine&&G.on?P.p:new T.Vector3(...ZN.mc[1]);sun.position.copy(fp).add(SUNV);sun.target.position.copy(fp);
@@ -904,10 +904,10 @@ buildZone('forest');applyRot();
 requestAnimationFrame(loop);
 
 /* меню: выбор дрона → зоны → настройки */
-const DN={quad:'Квадро',shahed:'Shahed 136',fpv:'FPV',recon:'Разведчик'},ZNM={forest:'Лес',house:'Дом',city:'Город',depot:'Склад',maze:'Лабиринт',relax:'Зона покоя'},IMG={},TTL=['Выбери дрона','Выбери зону','Настройка игры'];
-const DCOL={quad:['#3da5ff','61,165,255','Универсал · баланс'],shahed:['#ff8a3d','255,138,61','Дельтакрыл · дальний полёт'],fpv:['#ff3b6b','255,59,107','Гоночный · манёвренный'],recon:['#34d399','52,211,153','Разведчик · плавный']};
+const DN={quad:'Quadcopter',shahed:'Shahed 136',fpv:'FPV',recon:'Recon'},ZNM={forest:'Forest',house:'House',city:'City',depot:'Warehouse',maze:'Maze',relax:'Relax Zone'},IMG={},TTL=['Choose a drone','Choose a zone','Game settings'];
+const DCOL={quad:['#3da5ff','61,165,255','All-round · balanced'],shahed:['#ff8a3d','255,138,61','Delta wing · long range'],fpv:['#ff3b6b','255,59,107','Racing · agile'],recon:['#34d399','52,211,153','Recon · smooth']};
 const dbar=(n,v)=>'<span><em>'+n+'</em><u style="--w:'+Math.round(v*100)+'%"></u></span>';
-$('gDrone').innerHTML=DTL.map(t=>{const c=DCOL[t],p=DPAR[t];return '<button class="dc dd" data-v="'+t+'" style="--c:'+c[0]+';--g:'+c[1]+'"><i id="di_'+t+'"></i><b>'+DN[t]+'</b><small>'+c[2]+'</small><div class="st">'+dbar('Скорость',p.v/1.45)+dbar('Манёвр',p.t/1.3)+dbar('Разгон',p.a/1.6)+'</div></button>'}).join('');
+$('gDrone').innerHTML=DTL.map(t=>{const c=DCOL[t],p=DPAR[t];return '<button class="dc dd" data-v="'+t+'" style="--c:'+c[0]+';--g:'+c[1]+'"><i id="di_'+t+'"></i><b>'+DN[t]+'</b><small>'+c[2]+'</small><div class="st">'+dbar('Speed',p.v/1.45)+dbar('Handling',p.t/1.3)+dbar('Acceleration',p.a/1.6)+'</div></button>'}).join('');
 $('gZone').innerHTML=Object.keys(ZNM).map(z=>'<button class="dc zc" data-v="'+z+'"><i id="zi_'+z+'"></i><b>'+ZNM[z]+'</b></button>').join('');
 function setImg(id,u){IMG[id]=u;const e=$(id);if(e)e.style.backgroundImage='url('+u+')'}
 let STEP=0;const FR={};let fi=0;
