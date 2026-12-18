@@ -138,9 +138,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5b942;outline-offse
 <div id="end" class="hide" style="position:fixed;inset:0;background:rgba(10,14,20,.86);display:flex;align-items:center;justify-content:center;padding:14px"><div class="card"><h1 id="et">Игра окончена</h1><pre id="ep"></pre><button class="go" id="again">В меню</button></div></div>
 
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
 <script>
 let ROT=0,DIR=1,PAUSED=false,pauseT=0,audN=0;
+/* Android (Capacitor): определяем нативное приложение */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const $=id=>document.getElementById(id), T=THREE;
 const rd=new T.WebGLRenderer({antialias:(devicePixelRatio||1)<2,powerPreference:'high-performance'});
 rd.setPixelRatio(Math.min(devicePixelRatio||1,1.25));rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFShadowMap;
@@ -774,7 +776,7 @@ function hold(el,f){const on=e=>{el.setPointerCapture(e.pointerId);f(true);el.cl
   el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off)}
 hold($('gas'),v=>gas=v);hold($('brk'),v=>brk=v);
 $('cam').addEventListener('click',()=>{G.fpv=!G.fpv});
-$('fs').addEventListener('click',()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen().catch(()=>{})});
+$('fs').addEventListener('click',()=>{if(NATIVE)return;const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen().catch(()=>{})});
 addEventListener('keydown',e=>{keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 /* физика */
@@ -856,7 +858,7 @@ seg('sSpd',v=>{G.spd=+v;$('spv').textContent='×'+(1+(G.spd-1)*.5)});
 $('bots').oninput=e=>{G.nb=+e.target.value;$('nb').textContent=G.nb};
 $('start').onclick=async()=>{
   $('err').textContent='';audioInit();
-  try{const d=document.documentElement;if(d.requestFullscreen)await d.requestFullscreen()}catch(e){}
+  if(!NATIVE)try{const d=document.documentElement;if(d.requestFullscreen)await d.requestFullscreen()}catch(e){}
   G.round=1;G.catches=0;G.over=false;G.on=true;G.wait=false;G.rt=[0,0];G.t0=performance.now();if(G.mine){sc.remove(G.mine);G.mine=null}G.mineBlack=null;
   PAUSED=false;startRound();$('menu').classList.add('hide');uiSync();
 };
@@ -873,13 +875,31 @@ function applyRot(){
 }
 addEventListener('resize',applyRot);addEventListener('orientationchange',()=>setTimeout(applyRot,250));
 $('rot').addEventListener('click',()=>{DIR=-DIR;applyRot()});
-function uiSync(){const on=G.on&&!G.over;$('ps').style.display=on?'flex':'none';$('rot').style.display=(ROT&&!on)?'flex':'none';$('ex').style.display='none'}
+function uiSync(){const on=G.on&&!G.over;$('ps').style.display=on?'flex':'none';$('rot').style.display=(ROT&&!on)?'flex':'none';$('ex').style.display='none';$('fs').style.display=NATIVE?'none':'flex'}
 function setPause(v){if(v===PAUSED||!G.on||G.over)return;PAUSED=v;
   if(v){gas=brk=false;joyId=null;joy.x=joy.y=0;kn.style.transform='';$('gas').classList.remove('on');$('brk').classList.remove('on');pauseT=performance.now();$('pz').classList.remove('hide');if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}
   else{const d=performance.now()-pauseT;G.rs+=d;G.t0+=d;$('pz').classList.add('hide');if(AC)AC.resume().catch(()=>{})}}
-addEventListener('pointerdown',()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})},{once:true});
+addEventListener('pointerdown',()=>{if(NATIVE)return;const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})},{once:true});
 $('ps').addEventListener('click',()=>setPause(true));$('pResume').onclick=()=>setPause(false);$('pMenu').onclick=exitToMenu;
 addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Escape')setPause(!PAUSED)});
+/* Android: пауза при сворачивании приложения, звук возвращается при разворачивании */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(G.on&&!G.over)setPause(true)}
+  else if(AC&&AC.state==='suspended'&&G.on&&!PAUSED)AC.resume().catch(()=>{});
+});
+/* Android: аппаратная кнопка «Назад» — закрыть паузу, затем поставить игру на паузу, затем выйти из игры в меню, затем выйти из приложения */
+(function(){
+  const CA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+  if(!CA||!CA.addListener)return;
+  CA.addListener('backButton',()=>{
+    if($('intro')){endIntro();return}
+    if(!$('pz').classList.contains('hide')){setPause(false);return}
+    if(G.on&&!G.over){setPause(true);return}
+    if(!$('end').classList.contains('hide')){exitToMenu();return}
+    if(!$('menu').classList.contains('hide')&&STEP>0){showStep(0);return}
+    if(CA.exitApp)CA.exitApp();
+  });
+})();
 buildZone('forest');applyRot();
 requestAnimationFrame(loop);
 

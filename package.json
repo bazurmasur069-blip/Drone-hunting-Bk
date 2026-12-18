@@ -1,17 +1,20 @@
-
 {
   "name": "dronehunt",
   "version": "1.0.0",
   "private": true,
   "description": "DroneHunt Android game",
   "scripts": {
-    "build": "echo Build complete"
+    "build": "node scripts/build-web.mjs",
+    "android:add": "npx cap add android",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.2",
     "@capacitor/core": "^7.4.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/cli": "^7.4.3"
   }
 }

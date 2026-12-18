@@ -1,8 +1,8 @@
-
 {
   "appId": "com.dronehunt.game",
   "appName": "DroneHunt",
   "webDir": "www",
+  "backgroundColor": "#10151c",
   "server": {
     "androidScheme": "https"
   }
